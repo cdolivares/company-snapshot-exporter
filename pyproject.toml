@@ -1,0 +1,23 @@
+[project]
+name = "company-snapshot-exporter"
+version = "0.1.0"
+description = "Export comprehensive Avro snapshots of Hum company data for LLM analysis"
+authors = [
+    {name = "Hum Capital"}
+]
+readme = "README.md"
+requires-python = ">=3.11,<4.0"
+dependencies = [
+    "fastavro (>=1.12.1,<2.0.0)",
+    "requests (>=2.33.1,<3.0.0)",
+    "fpdf2 (>=2.8.7,<3.0.0)",
+]
+
+[project.scripts]
+export-snapshot = "company_snapshot_exporter.cli:main"
+snapshot-to-text = "company_snapshot_exporter.to_text:main"
+snapshot-to-pdf = "company_snapshot_exporter.to_pdf:main"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

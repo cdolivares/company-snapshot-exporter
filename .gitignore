@@ -1,0 +1,5 @@
+snapshots
+.DS_Store
+.python-version
+company_snapshot_exporter/__pycache__
+memos
