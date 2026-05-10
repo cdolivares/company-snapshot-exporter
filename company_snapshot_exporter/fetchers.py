@@ -50,11 +50,15 @@ def _extract_field_value(field: dict) -> str | float | None:
 
 
 def _make_lineage(lin: dict) -> dict | None:
+    """Build a ValueLineage dict from finance's lineage meta. Only labeled
+    fields are populated here — cleaned_file_id, raw_file_id, and raw_loc
+    are resolved separately and patched in later via raw_lineage.resolve_cell.
+    """
     if not lin:
         return None
     loc = lin.get("loc")
     if isinstance(loc, dict):
-        loc_str = f"{loc.get('sheet', '')}:{loc.get('row', '')}:{loc.get('col', '')}"
+        loc_str = f"r{loc.get('row', '')}v{loc.get('val', loc.get('col', ''))}"
     elif isinstance(loc, str):
         loc_str = loc
     else:
@@ -62,8 +66,11 @@ def _make_lineage(lin: dict) -> dict | None:
     return {
         "account_id": str(lin.get("account_id", lin.get("accountId", ""))),
         "data_asset_id": str(lin.get("data_asset_id", lin.get("dataAssetId", ""))),
+        "cleaned_file_id": None,
+        "raw_file_id": None,
         "orig_period": str(lin.get("orig_period", lin.get("origPeriod", ""))),
-        "loc": loc_str,
+        "labeled_loc": loc_str,
+        "raw_loc": None,
     }
 
 
@@ -102,11 +109,21 @@ def _parse_expr(expr: dict, comps: list[dict[str, Any]]) -> str:
                     meta.get("account_id", meta.get("accountId", "")))
                 comp["data_asset_id"] = str(
                     meta.get("data_asset_id", meta.get("dataAssetId", "")))
+                comp["cleaned_file_id"] = None
+                comp["raw_file_id"] = None
                 comp["orig_period"] = str(
                     meta.get("orig_period", meta.get("origPeriod", "")))
                 loc = meta.get("loc")
                 if loc:
-                    comp["loc"] = str(loc)
+                    if isinstance(loc, dict):
+                        comp["labeled_loc"] = (
+                            f"r{loc.get('row', '')}"
+                            f"v{loc.get('val', loc.get('col', ''))}")
+                    else:
+                        comp["labeled_loc"] = str(loc)
+                else:
+                    comp["labeled_loc"] = None
+                comp["raw_loc"] = None
             comps.append(comp)
             return f"${idx}"
 
