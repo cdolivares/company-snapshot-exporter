@@ -19,6 +19,10 @@ def main() -> None:
         "--company-id", required=True,
         help="Company UUID to export.")
     parser.add_argument(
+        "--opportunity-id",
+        help="Opportunity UUID to disambiguate when the company has "
+             "multiple memos. If omitted, the first memo is used.")
+    parser.add_argument(
         "--token", required=True,
         help="Bearer token for API authentication.")
     parser.add_argument(
@@ -80,7 +84,8 @@ def main() -> None:
         sys.exit(1)
 
     snapshot = build_snapshot(client, args.company_id,
-                              deal_intel_path=deal_intel_path)
+                              deal_intel_path=deal_intel_path,
+                              opportunity_id=args.opportunity_id)
     filepath = write_avro(snapshot, output_dir)
 
     print(f"\nSnapshot written to: {filepath}")

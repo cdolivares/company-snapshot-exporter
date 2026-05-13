@@ -121,13 +121,14 @@ def load_deal_intelligence(path: Path) -> dict | None:
 
 
 def build_snapshot(client: HumAPIClient, company_id: str,
-                   deal_intel_path: Path | None = None) -> dict:
+                   deal_intel_path: Path | None = None,
+                   opportunity_id: str | None = None) -> dict:
     """Fetch all data and assemble a single snapshot record."""
     print(f"Building snapshot for company {company_id} …")
     t0 = time.time()
 
     # Phase 1 – memo first (we need opportunity_id for credit boxes)
-    memo = fetch_memo(client, company_id)
+    memo = fetch_memo(client, company_id, opportunity_id=opportunity_id)
     opportunity_id = memo.get("opportunity_id", "") if memo else ""
 
     # Phase 2 – independent fetches in parallel

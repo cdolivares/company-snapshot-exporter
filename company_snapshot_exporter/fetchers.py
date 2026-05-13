@@ -187,8 +187,15 @@ def _preview(data: Any, max_len: int = 300) -> str:
 
 # ── Investment Memo ───────────────────────────────────────────────────
 
-def fetch_memo(client: HumAPIClient, company_id: str) -> dict | None:
-    """Fetch the company's investment memo and all field values."""
+def fetch_memo(client: HumAPIClient, company_id: str,
+               opportunity_id: str | None = None) -> dict | None:
+    """Fetch the company's investment memo and all field values.
+
+    If *opportunity_id* is given, select the memo whose opportunity_id
+    matches. If no match is found, the call errors out (rather than
+    silently picking the wrong opportunity). When omitted, the first
+    memo in the response is used.
+    """
     print("  Fetching investment memo …")
     raw_response = client._get(
         f"{client.aim_url}/memos", {"company_id": company_id})
@@ -202,8 +209,31 @@ def fetch_memo(client: HumAPIClient, company_id: str) -> dict | None:
         print("    No memo found.")
         return None
 
-    memo = memos[0]
-    _dbg(f"First memo keys: {list(memo.keys())}")
+    if opportunity_id:
+        matches = [
+            m for m in memos
+            if str(m.get("opportunity_id",
+                         m.get("opportunityId", ""))) == opportunity_id
+        ]
+        if not matches:
+            available = [
+                str(m.get("opportunity_id", m.get("opportunityId", "")))
+                for m in memos
+            ]
+            raise ValueError(
+                f"No memo found for opportunity_id={opportunity_id}. "
+                f"Available opportunity_ids: {available}"
+            )
+        memo = matches[0]
+        print(f"    Selected memo for opportunity {opportunity_id} "
+              f"(of {len(memos)} memo(s) for this company).")
+    else:
+        memo = memos[0]
+        if len(memos) > 1:
+            print(f"    Warning: company has {len(memos)} memos; using the "
+                  f"first one. Pass --opportunity-id to select a specific "
+                  f"one.")
+    _dbg(f"Selected memo keys: {list(memo.keys())}")
 
     memo_id = memo.get("id")
     if not memo_id:
